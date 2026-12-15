@@ -357,6 +357,16 @@ prints user and application counts of both sides. Everyone has to log in once mo
 with its GRIPL counterpart, since GRIPL's data is owned by the auth user id; the full procedure is in
 [docs/move-dev-to-prod.md](https://github.com/DBIS-Legal-LLMs/GRIPL-v2/blob/dev/docs/move-dev-to-prod.md).
 
+### Token lifetimes on the server
+
+Both stacks run with the same lifetimes: an access token lives 15 minutes (`ACCESS_TOKEN_EXPIRE_MINUTES`) and a login
+session 30 days (`REFRESH_TOKEN_EXPIRE_DAYS`). They come from `/srv/gripl/<env>/auth/.env` (template
+`deploy/env.example`) and from the defaults in `deploy/docker-compose.yml`. Prod ran with 480 minutes before the
+refresh tokens were released and was set back to 15; check that line when a stack is set up from an old `.env`.
+A change applies to tokens issued afterwards, after `docker compose up -d` in the stack directory. How the tokens
+behave (rotation, reuse detection, `/auth/refresh`, `/auth/logout`) is described once, under
+[Sessions and refresh tokens](#sessions-and-refresh-tokens).
+
 ## TODOs
 
 *(by design, staged as follow-up work)*
