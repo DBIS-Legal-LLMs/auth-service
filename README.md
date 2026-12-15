@@ -11,6 +11,9 @@ token this service issues carries each user's resolved role for *every*
 registered app. `auth-service` owns identity and role bookkeeping; what a
 role is actually allowed to *do* stays each consuming app's own concern.
 
+**Adding a new project?** Follow [INTEGRATION.md](INTEGRATION.md): registering the app, verifying tokens, the refresh-token
+session for a frontend, and the first admin.
+
 Design background: see the discussion referenced from
 [GRIPL-v2#32](https://github.com/DBIS-Legal-LLMs/GRIPL-v2/issues/32) and
 [RAGulate_v2#121](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/121)/[#122](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/122)/[#123](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/123)
@@ -357,6 +360,16 @@ prints user and application counts of both sides. Everyone has to log in once mo
 with its GRIPL counterpart, since GRIPL's data is owned by the auth user id; the full procedure is in
 [docs/move-dev-to-prod.md](https://github.com/DBIS-Legal-LLMs/GRIPL-v2/blob/dev/docs/move-dev-to-prod.md).
 
+### Token lifetimes on the server
+
+Both stacks run with the same lifetimes: an access token lives 15 minutes (`ACCESS_TOKEN_EXPIRE_MINUTES`) and a login
+session 30 days (`REFRESH_TOKEN_EXPIRE_DAYS`). They come from `/srv/gripl/<env>/auth/.env` (template
+`deploy/env.example`) and from the defaults in `deploy/docker-compose.yml`. Prod ran with 480 minutes before the
+refresh tokens were released and was set back to 15; check that line when a stack is set up from an old `.env`.
+A change applies to tokens issued afterwards, after `docker compose up -d` in the stack directory. How the tokens
+behave (rotation, reuse detection, `/auth/refresh`, `/auth/logout`) is described once, under
+[Sessions and refresh tokens](#sessions-and-refresh-tokens).
+
 ## TODOs
 
 *(by design, staged as follow-up work)*
@@ -364,7 +377,6 @@ with its GRIPL counterpart, since GRIPL's data is owned by the auth user id; the
 - **`/users/me` (GET/PUT)** — landed for the OpenRouter API key specifically (see below); still no read/update for other profile fields (email, preferred model, etc.).
 - **`/users/lookup`** — username → id resolution, for future dataset-sharing use cases.
 - **Admin UI** — no frontend yet; role assignment and superuser management are the `PUT` endpoints above, first-superuser bootstrap is the script.
-- **Formal integration guide** — for now, the working integrations are the best reference: RAGulate_v2's `Backend/api_v2/app/core/jwt_verification.py` (Python) and GRIPL-v2's `JwtAuthenticationWebFilter` (Kotlin/Spring WebFlux). The short version for a new consumer: fetch `GET /.well-known/jwks.json`, cache it, verify incoming `Authorization: Bearer <token>` as a standard RS256 JWT against the matching `kid`. The verified `sub` claim is the user's id.
 
 ## Tech Stack
 
