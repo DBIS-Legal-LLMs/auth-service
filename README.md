@@ -11,6 +11,9 @@ token this service issues carries each user's resolved role for *every*
 registered app. `auth-service` owns identity and role bookkeeping; what a
 role is actually allowed to *do* stays each consuming app's own concern.
 
+**Adding a new project?** Follow [INTEGRATION.md](INTEGRATION.md): registering the app, verifying tokens, the refresh-token
+session for a frontend, and the first admin.
+
 Design background: see the discussion referenced from
 [GRIPL-v2#32](https://github.com/DBIS-Legal-LLMs/GRIPL-v2/issues/32) and
 [RAGulate_v2#121](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/121)/[#122](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/122)/[#123](https://github.com/DBIS-Legal-LLMs/RAGulate_v2/issues/123)
@@ -374,7 +377,6 @@ behave (rotation, reuse detection, `/auth/refresh`, `/auth/logout`) is described
 - **`/users/me` (GET/PUT)** — landed for the OpenRouter API key specifically (see below); still no read/update for other profile fields (email, preferred model, etc.).
 - **`/users/lookup`** — username → id resolution, for future dataset-sharing use cases.
 - **Admin UI** — no frontend yet; role assignment and superuser management are the `PUT` endpoints above, first-superuser bootstrap is the script.
-- **Formal integration guide** — for now, the working integrations are the best reference: RAGulate_v2's `Backend/api_v2/app/core/jwt_verification.py` (Python) and GRIPL-v2's `JwtAuthenticationWebFilter` (Kotlin/Spring WebFlux). The short version for a new consumer: fetch `GET /.well-known/jwks.json`, cache it, verify incoming `Authorization: Bearer <token>` as a standard RS256 JWT against the matching `kid`. The verified `sub` claim is the user's id.
 
 ## Tech Stack
 
