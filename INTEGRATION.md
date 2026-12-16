@@ -2,10 +2,10 @@
 
 A checklist for adding a project (a backend, a frontend, or both) that lets people log in with their DBIS account.
 auth-service owns the accounts, passwords, roles and sessions; your project only verifies tokens and reads its own role
-from them. The [README](README.md) describes the service itself and is not repeated here; this page is the order of
+from them. The [README](README.md) and [docs/](docs/) describe the service itself and are not repeated here; this page is the order of
 work and the places to copy from.
 
-Statements here were checked against auth-service v0.2.0 and the `dev` branches of GRIPL-v2 and RAGulate_v2 (paths
+Statements here were checked against auth-service v0.2.0 (see docs/releases.md for the history) and the `dev` branches of GRIPL-v2 and RAGulate_v2 (paths
 below are in those repositories). If you change behaviour in auth-service, change this page in the same pull request.
 
 ## What you get, in one picture
@@ -129,7 +129,7 @@ Checklist:
    middleware may set cookies, so a Server Component that renders must not refresh (it would spend the token without
    being able to store the new one). GRIPL solves this in `middleware.ts`.
 
-What auth-service does with it (so you know what to expect, details in the README): every login is a family of refresh
+What auth-service does with it (so you know what to expect, details in [docs/sessions-and-refresh-tokens.md](docs/sessions-and-refresh-tokens.md)): every login is a family of refresh
 tokens, each use spends one and issues the next, and the family ends 30 days after the login. If a spent token is
 presented again after 10 seconds the whole family is revoked (the user logs in again); within 10 seconds it is answered
 normally, which covers two parallel requests of one browser.
@@ -161,13 +161,14 @@ Worked examples:
 
 ## 6. Check that it works
 
-- `curl http://auth-service:8000/health` from a container in the network answers `{"status":"ok","version":"v0.2.0"}`.
-  The version is the one of the running image; use it to see what runs on dev and prod.
+- `GET http://auth-service:8000/health` (inside the network; the Python image has no `curl`, use your own HTTP client, or on the server
+  `docker compose exec auth-service python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/health').read())"`)
+  answers `{"status":"ok","version":"v0.2.0"}`. The version is the one of the running image; use it to see what runs on dev and prod.
 - `GET /.well-known/jwks.json` returns the key your backend should have cached.
 - Log in through your frontend, decode the access token (for example on jwt.io) and look for `app_roles.<your key>`.
 - Reject a token with a wrong signature, a wrong `kid` and an expired one in a test of your own backend.
 - Warnings and errors of auth-service (failed logins, rejected or reused refresh tokens, rejected access tokens) are in
-  `/srv/gripl/<env>/auth/logs/auth-service-errors-YYYY-MM-DD.log`, 30 days; see the README, section Error log.
+  `/srv/gripl/<env>/auth/logs/auth-service-errors-YYYY-MM-DD.log`, 30 days; see [docs/error-log.md](docs/error-log.md).
 
 ## 7. Before you release
 
